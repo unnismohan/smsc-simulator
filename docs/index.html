@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SMSC Simulator</title>
+<style>
+  :root { --bg:#0d0f18; --surface:#141720; --border:#252838; --accent:#5b8ff9; --text:#e0e6f0; --muted:#7a8499; --green:#3ecf8e; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font: 15px/1.6 'Segoe UI', system-ui, sans-serif; }
+  a { color: var(--accent); }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
+  header { padding: 64px 0 32px; text-align: center; }
+  h1 { font-size: 40px; letter-spacing: -0.02em; }
+  .tag { color: var(--muted); margin: 12px auto 24px; max-width: 620px; font-size: 17px; }
+  .btn { display: inline-block; padding: 10px 22px; border-radius: 6px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; margin: 4px; }
+  .btn.alt { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  section { padding: 28px 0; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); margin-bottom: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+  .card h3 { font-size: 15px; margin-bottom: 6px; }
+  .card p { color: var(--muted); font-size: 13px; }
+  pre { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; overflow-x: auto; font: 13px/1.6 Consolas, monospace; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td, th { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+  code { font-family: Consolas, monospace; color: var(--green); }
+  footer { padding: 40px 0; text-align: center; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>SMSC Simulator</h1>
+    <p class="tag">A lightweight SMPP v3.4 SMSC simulator with a web dashboard. Test your ESME locally, no real SMSC needed.</p>
+    <a class="btn" href="#quickstart">Quick start</a>
+    <a class="btn alt" id="repo-link" href="#">View on GitHub</a>
+  </header>
+
+  <section>
+    <h2>Features</h2>
+    <div class="grid">
+      <div class="card"><h3>SMPP v3.4 server</h3><p>bind TX/RX/TRX, enquire_link, unbind, submit_sm, deliver_sm. Pure asyncio, no SMPP library.</p></div>
+      <div class="card"><h3>Web dashboard</h3><p>Info, Send SMS, Messages and Config tabs. Vanilla JS, served by FastAPI.</p></div>
+      <div class="card"><h3>Live credentials</h3><p>Add or remove ESME system IDs from the UI. No restart.</p></div>
+      <div class="card"><h3>Message log</h3><p>Last 1000 messages, MO/MT filter, search, pagination, persisted to JSON.</p></div>
+      <div class="card"><h3>Test client</h3><p>Included <code>test_esme.py</code>, standard library only.</p></div>
+      <div class="card"><h3>REST API</h3><p>Status, sessions, messages, send, credentials. OpenAPI docs at <code>/docs</code>.</p></div>
+    </div>
+  </section>
+
+  <section id="quickstart">
+    <h2>Quick start</h2>
+<pre>python -m venv venv
+source venv/bin/activate      # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+python main.py
+
+# SMPP  -> 0.0.0.0:2775
+# Web   -> http://localhost:8080</pre>
+  </section>
+
+  <section>
+    <h2>Connect your ESME</h2>
+    <table>
+      <tr><th>Setting</th><th>Value</th></tr>
+      <tr><td>Host</td><td><code>localhost</code></td></tr>
+      <tr><td>Port</td><td><code>2775</code></td></tr>
+      <tr><td>System ID</td><td><code>testclient</code></td></tr>
+      <tr><td>Password</td><td><code>password123</code></td></tr>
+      <tr><td>Bind type</td><td><code>bind_transceiver</code> recommended</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Test client</h2>
+<pre>python test_esme.py                 # bind + send 1 SMS
+python test_esme.py --count 5       # send 5
+python test_esme.py --listen        # stay bound, receive deliver_sm</pre>
+  </section>
+
+  <section>
+    <h2>REST API</h2>
+    <table>
+      <tr><th>Method</th><th>Path</th><th>Purpose</th></tr>
+      <tr><td>GET</td><td><code>/api/status</code></td><td>Uptime, sessions, message count</td></tr>
+      <tr><td>GET</td><td><code>/api/sessions</code></td><td>Active ESME sessions</td></tr>
+      <tr><td>GET</td><td><code>/api/messages</code></td><td>Paginated messages (<code>direction</code>, <code>page</code>)</td></tr>
+      <tr><td>DELETE</td><td><code>/api/messages</code></td><td>Clear messages</td></tr>
+      <tr><td>POST</td><td><code>/api/send</code></td><td>Send deliver_sm to a session</td></tr>
+      <tr><td>GET/POST/DELETE</td><td><code>/api/credentials</code></td><td>Manage ESME credentials</td></tr>
+    </table>
+  </section>
+
+  <footer>For local development and testing only. No TLS, plain-text credentials.</footer>
+</div>
+<script>
+  // Derive the repo link from the Pages URL: https://<owner>.github.io/<repo>/
+  (function () {
+    var m = location.hostname.match(/^(.+)\.github\.io$/);
+    var repo = location.pathname.split('/').filter(Boolean)[0];
+    if (m && repo) document.getElementById('repo-link').href = 'https://github.com/' + m[1] + '/' + repo;
+  })();
+</script>
+</body>
+</html>

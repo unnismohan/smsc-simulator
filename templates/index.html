@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMSC Simulator</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header>
+    <div class="header-brand">
+      <span class="brand-icon">⚡</span>
+      <h1>SMSC Simulator</h1>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="info">Info</button>
+      <button class="tab-btn" data-tab="send">Send SMS</button>
+      <button class="tab-btn" data-tab="messages">
+        Messages
+        <span id="nav-msg-badge" class="nav-badge">0</span>
+      </button>
+      <button class="tab-btn" data-tab="config">Config</button>
+    </nav>
+    <span id="server-badge" class="badge badge-ok">Running</span>
+  </header>
+
+  <main>
+
+    <!-- ── INFO TAB ──────────────────────────────────────────────────────── -->
+    <section class="tab-pane active" id="tab-info">
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <span class="stat-label">SMPP Server</span>
+          <span class="stat-value green" id="stat-smpp">Running</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Uptime</span>
+          <span class="stat-value" id="stat-uptime">—</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Connected Sessions</span>
+          <span class="stat-value" id="stat-sessions">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Total Messages</span>
+          <span class="stat-value" id="stat-messages">0</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Connected Sessions</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th><th>System ID</th><th>Client IP</th>
+                <th>Bind Type</th><th>Connected Since</th>
+              </tr>
+            </thead>
+            <tbody id="sessions-body">
+              <tr><td colspan="5" class="empty">No sessions</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ── SEND SMS TAB ──────────────────────────────────────────────────── -->
+    <section class="tab-pane" id="tab-send">
+      <div class="card form-card">
+        <h2>Send SMS to ESME (deliver_sm)</h2>
+        <form id="send-form">
+          <div class="form-grid">
+            <label>
+              Target Session
+              <select id="send-session" required>
+                <option value="">— select session —</option>
+              </select>
+            </label>
+            <label>
+              Source Address
+              <input type="text" id="send-source" placeholder="94770000000" required />
+            </label>
+            <label>
+              Destination Address
+              <input type="text" id="send-destination" placeholder="94771111111" required />
+            </label>
+            <label class="span2">
+              Message
+              <textarea id="send-message" rows="4" placeholder="Hello from simulator" required></textarea>
+            </label>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn-primary">Send SMS</button>
+            <button type="button" class="btn-secondary" id="clear-btn">Clear</button>
+          </div>
+          <div id="send-result" class="alert hidden"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ── MESSAGES TAB ──────────────────────────────────────────────────── -->
+    <section class="tab-pane" id="tab-messages">
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <h2>Messages</h2>
+            <span id="msg-count-badge" class="count-badge">0</span>
+          </div>
+          <div class="toolbar-right">
+            <div class="dir-filter">
+              <button class="filter-btn active" data-dir="">ALL</button>
+              <button class="filter-btn" data-dir="MO">MO</button>
+              <button class="filter-btn" data-dir="MT">MT</button>
+            </div>
+            <input type="text" id="msg-search" class="search-input" placeholder="Search…" />
+            <button id="clear-msgs-btn" class="btn-danger">Clear All</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Dir</th><th>Date &amp; Time</th><th>System ID</th>
+                <th>Source</th><th>Destination</th><th>Message</th><th>Msg ID</th>
+              </tr>
+            </thead>
+            <tbody id="messages-body">
+              <tr><td colspan="7" class="empty">No messages yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination">
+          <button id="pg-prev" class="btn-secondary pg-btn" disabled>&laquo; Prev</button>
+          <span id="pg-info" class="pg-info">Page 1 of 1</span>
+          <button id="pg-next" class="btn-secondary pg-btn" disabled>Next &raquo;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── CONFIG TAB ────────────────────────────────────────────────────── -->
+    <section class="tab-pane" id="tab-config">
+
+      <div class="two-col">
+        <!-- Current credentials -->
+        <div class="card">
+          <h2>ESME Credentials</h2>
+          <p class="hint">Changes apply immediately — no restart needed.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>System ID</th><th>Password</th><th></th></tr></thead>
+              <tbody id="cred-body">
+                <tr><td colspan="3" class="empty">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Add credential -->
+        <div class="card">
+          <h2>Add Credential</h2>
+          <form id="cred-form" class="vert-form">
+            <label>System ID
+              <input type="text" id="cred-sysid" placeholder="newclient" required />
+            </label>
+            <label>Password
+              <input type="text" id="cred-pass" placeholder="secret123" required />
+            </label>
+            <button type="submit" class="btn-primary">Add</button>
+            <div id="cred-result" class="alert hidden"></div>
+          </form>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
